@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            text-decoration: none;
+            background: #667eea;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        .admin-link:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        .main-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .camera-section {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin" class="admin-link">👑 Admin</a>
+        <header>
+            <h1>🎯 Smart Attendance System</h1>
+            <p>Face Recognition Based Attendance Marking</p>
+        </header>
+
+        <div class="main-content">
+            <div class="camera-section">
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <div id="overlay" class="overlay"></div>
+                </div>
+                
+                <div class="controls">
+                    <button id="startBtn" class="btn btn-primary">Start Camera</button>
+                    <button id="stopBtn" class="btn btn-secondary" disabled>Stop Camera</button>
+                    <button id="captureBtn" class="btn btn-success" disabled>Mark Attendance</button>
+                </div>
+
+                <div class="status-section">
+                    <div id="status" class="status-message">Ready to start</div>
+                    <div id="recognitionResult" class="result-box"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Instructions</h3>
+                <ol>
+                    <li>Click "Start Camera" to begin</li>
+                    <li>Position your face in front of the camera</li>
+                    <li>Click "Mark Attendance" to recognize and mark</li>
+                    <li>Your attendance will be recorded automatically</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+

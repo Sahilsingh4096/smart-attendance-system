@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .admin-header h1 {
+            margin: 0;
+        }
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-logout:hover {
+            background: #c82333;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .register-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .attendance-table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #667eea;
+        }
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-header">
+            <h1>👑 Admin Dashboard</h1>
+            <button class="btn-logout" id="logoutBtn">Logout</button>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="register">Add User</button>
+            <button class="tab-btn" data-tab="attendance">View Attendance</button>
+            <button class="tab-btn" data-tab="users">Registered Users</button>
+        </div>
+
+        <div id="registerTab" class="tab-content active">
+            <div class="register-form">
+                <h3>Register New User</h3>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" name="name" required placeholder="e.g., John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="samples">Number of Samples (default: 30)</label>
+                        <input type="number" id="samples" name="samples" value="30" min="20" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="cameraIndex">Camera Index (default: 0)</label>
+                        <input type="number" id="cameraIndex" name="camera_index" value="0" min="0">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="registerBtn">Register User</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3>📋 Instructions</h3>
+                <ol>
+                    <li>Enter the user's full name</li>
+                    <li>Click "Register User" to start face capture</li>
+                    <li>Position the user's face in front of the camera</li>
+                    <li>The system will automatically capture samples</li>
+                    <li>Wait for the registration to complete</li>
+                </ol>
+            </div>
+        </div>
+
+        <div id="attendanceTab" class="tab-content">
+            <div class="attendance-table">
+                <h3>📊 Attendance Records</h3>
+                <div id="attendanceTableContainer">
+                    <p>Loading attendance records...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="usersTab" class="tab-content">
+            <div class="card">
+                <h3>👥 Registered Users</h3>
+                <ul id="registeredUsersList" class="user-list">
+                    <li>Loading...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
+

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .login-container h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-login:hover {
+            background: #5568d3;
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .error-message {
+            color: #dc3545;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+        .success-message {
+            color: #28a745;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .modal-header {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .otp-input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .otp-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 24px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .otp-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>🔐 Owner Login</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email / ID</label>
+                <input type="email" id="email" name="email" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn-login" id="loginBtn">Login</button>
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+        </form>
+        <div class="forgot-password">
+            <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+        </div>
+        <div class="back-link">
+            <a href="/">← Back to Attendance</a>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <h2 class="modal-header">Reset Password</h2>
+            <div id="otpRequestSection">
+                <p style="text-align: center; margin-bottom: 20px;">An OTP will be sent to your registered email address.</p>
+                <button type="button" class="btn-login" id="sendOtpBtn">Send OTP</button>
+                <div class="error-message" id="otpRequestError"></div>
+                <div class="success-message" id="otpRequestSuccess"></div>
+            </div>
+            <div id="otpVerifySection" style="display: none;">
+                <p style="text-align: center; margin-bottom: 20px;">Enter the OTP sent to your email:</p>
+                <div class="otp-input-group">
+                    <input type="text" class="otp-input" id="otp1" maxlength="1" pattern="[0-9]">
+                    <input type="text" class="otp-input" id="otp2" maxlength="1" pattern="[0-9]">
+                    <input type="text" class="otp-input" id="otp3" maxlength="1" pattern="[0-9]">
+                    <input type="text" class="otp-input" id="otp4" maxlength="1" pattern="[0-9]">
+                    <input type="text" class="otp-input" id="otp5" maxlength="1" pattern="[0-9]">
+                    <input type="text" class="otp-input" id="otp6" maxlength="1" pattern="[0-9]">
+                </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" name="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                <button type="button" class="btn-login" id="resetPasswordBtn">Reset Password</button>
+                <div class="error-message" id="otpVerifyError"></div>
+                <div class="success-message" id="otpVerifySuccess"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        
+        // Forgot Password Modal
+        const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+        const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+        const closeModal = document.getElementById('closeModal');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const resetPasswordBtn = document.getElementById('resetPasswordBtn');
+        const otpRequestSection = document.getElementById('otpRequestSection');
+        const otpVerifySection = document.getElementById('otpVerifySection');
+        const otpRequestError = document.getElementById('otpRequestError');
+        const otpRequestSuccess = document.getElementById('otpRequestSuccess');
+        const otpVerifyError = document.getElementById('otpVerifyError');
+        const otpVerifySuccess = document.getElementById('otpVerifySuccess');
+        
+        // OTP input fields
+        const otpInputs = ['otp1', 'otp2', 'otp3', 'otp4', 'otp5', 'otp6'];
+
+        // Login form submission
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            loginBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            errorMessage.textContent = '';
+            successMessage.textContent = '';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: emailInput.value,
+                        password: passwordInput.value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    successMessage.textContent = 'Login successful! Redirecting...';
+                    successMessage.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = '/admin';
+                    }, 500);
+                } else {
+                    errorMessage.textContent = data.error || 'Invalid email or password';
+                    errorMessage.style.display = 'block';
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            } catch (error) {
+                errorMessage.textContent = 'An error occurred. Please try again.';
+                errorMessage.style.display = 'block';
+            } finally {
+                loginBtn.disabled = false;
+            }
+        });
+
+        // Open forgot password modal
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            forgotPasswordModal.style.display = 'block';
+            resetModal();
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            forgotPasswordModal.style.display = 'none';
+            resetModal();
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === forgotPasswordModal) {
+                forgotPasswordModal.style.display = 'none';
+                resetModal();
+            }
+        });
+
+        // Reset modal to initial state
+        function resetModal() {
+            otpRequestSection.style.display = 'block';
+            otpVerifySection.style.display = 'none';
+            otpRequestError.style.display = 'none';
+            otpRequestSuccess.style.display = 'none';
+            otpVerifyError.style.display = 'none';
+            otpVerifySuccess.style.display = 'none';
+            otpRequestError.textContent = '';
+            otpRequestSuccess.textContent = '';
+            otpVerifyError.textContent = '';
+            otpVerifySuccess.textContent = '';
+            otpInputs.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        // Setup OTP input navigation
+        otpInputs.forEach((id, index) => {
+            const input = document.getElementById(id);
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < otpInputs.length - 1) {
+                    document.getElementById(otpInputs[index + 1]).focus();
+                }
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    document.getElementById(otpInputs[index - 1]).focus();
+                }
+            });
+        });
+
+        // Send OTP
+        sendOtpBtn.addEventListener('click', async () => {
+            sendOtpBtn.disabled = true;
+            otpRequestError.style.display = 'none';
+            otpRequestSuccess.style.display = 'none';
+            otpRequestError.textContent = '';
+            otpRequestSuccess.textContent = '';
+
+            try {
+                const response = await fetch('/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    otpRequestSuccess.textContent = data.message || 'OTP sent successfully to your email!';
+                    otpRequestSuccess.style.display = 'block';
+                    setTimeout(() => {
+                        otpRequestSection.style.display = 'none';
+                        otpVerifySection.style.display = 'block';
+                        document.getElementById('otp1').focus();
+                    }, 1500);
+                } else {
+                    otpRequestError.textContent = data.error || 'Failed to send OTP';
+                    otpRequestError.style.display = 'block';
+                }
+            } catch (error) {
+                otpRequestError.textContent = 'An error occurred. Please try again.';
+                otpRequestError.style.display = 'block';
+            } finally {
+                sendOtpBtn.disabled = false;
+            }
+        });
+
+        // Reset Password
+        resetPasswordBtn.addEventListener('click', async () => {
+            const otp = otpInputs.map(id => document.getElementById(id).value).join('');
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            resetPasswordBtn.disabled = true;
+            otpVerifyError.style.display = 'none';
+            otpVerifySuccess.style.display = 'none';
+            otpVerifyError.textContent = '';
+            otpVerifySuccess.textContent = '';
+
+            if (otp.length !== 6) {
+                otpVerifyError.textContent = 'Please enter complete 6-digit OTP';
+                otpVerifyError.style.display = 'block';
+                resetPasswordBtn.disabled = false;
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                otpVerifyError.textContent = 'Password must be at least 6 characters';
+                otpVerifyError.style.display = 'block';
+                resetPasswordBtn.disabled = false;
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                otpVerifyError.textContent = 'Passwords do not match';
+                otpVerifyError.style.display = 'block';
+                resetPasswordBtn.disabled = false;
+                return;
+            }
+
+            try {
+                const response = await fetch('/reset-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        otp: otp,
+                        new_password: newPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    otpVerifySuccess.textContent = data.message || 'Password reset successfully!';
+                    otpVerifySuccess.style.display = 'block';
+                    setTimeout(() => {
+                        forgotPasswordModal.style.display = 'none';
+                        resetModal();
+                        successMessage.textContent = 'Password reset successfully! You can now login.';
+                        successMessage.style.display = 'block';
+                    }, 2000);
+                } else {
+                    otpVerifyError.textContent = data.error || 'Invalid OTP or reset failed';
+                    otpVerifyError.style.display = 'block';
+                }
+            } catch (error) {
+                otpVerifyError.textContent = 'An error occurred. Please try again.';
+                otpVerifyError.style.display = 'block';
+            } finally {
+                resetPasswordBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
+
